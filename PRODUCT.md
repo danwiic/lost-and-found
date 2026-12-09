@@ -60,25 +60,28 @@ Confirmed, and backed by implemented endpoints:
 - Register / sign in / sign out; every data endpoint requires a session. Photos are private to
   signed-in users.
 - Report a lost item and report a found item, each with a required photo, name, description,
-  colour, relevant date, location, and optional extra details.
+  color, relevant date, location, and optional extra details.
 - Automatic image matching on report, with a similarity score and a stored match, returned to the
   reporter so the candidates appear on their confirmation. The stored notification goes to
   **both owners** of the pair, in either arrival order — a finder hears about a match too — and
   each notice points at the other report, so opening it shows the item that matched rather than
   the one the reader already knows about.
-- Browse and search items by type, status, colour and free text; reports, matches and claims are
+- Browse and search items by type, status, color and free text; reports, matches and claims are
   visible to their owner and to OSAS staff.
 - Submit a claim (claimant name, student or personnel ID, contact, extra item details, proof of
   ownership) which moves the item to `Claim Pending`.
 - OSAS runs the claim queue, approves or rejects with a decision note, and records the return
   (date, claimant, notes) which closes the item as `Returned`.
+- OSAS reviews lost and found reports that have not been marked `Returned` in their respective
+  lists. Returned items of either type appear together in the Returned Items archive. The Returns
+  register remains the record of physical handovers.
 - Notifications are in-app and stored: possible match, claim submitted, claim approved, claim
   rejected, item returned.
 
 Constraints and undecided facts:
 
 - Image matching is assistive and threshold-based; a high score is a lead, never a verdict, and
-  colour is only a soft ranking nudge.
+  color is only a soft ranking nudge.
 - Domain rule: a user may not claim an item they reported themselves.
 - One approved claim per item; competing pending claims are closed when one is approved.
 - **Undecided:** whether students self-register or receive accounts from OSAS (the backend supports

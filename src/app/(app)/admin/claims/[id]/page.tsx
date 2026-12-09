@@ -99,7 +99,7 @@ export default async function AdminClaimPage({
 
             <dl className="space-y-3 border-t border-line pt-6 text-sm">
               <Row label="Description">{claim.item.description}</Row>
-              <Row label="Colour">{claim.item.color ?? 'Not recorded'}</Row>
+              <Row label="Color">{claim.item.color ?? 'Not recorded'}</Row>
               <Row label="Additional details">
                 {claim.item.additionalDetails ?? 'Nothing further recorded'}
               </Row>

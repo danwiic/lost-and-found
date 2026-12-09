@@ -345,6 +345,52 @@ async function osasFlow({ owner, admin, foundItem, claim }) {
   )
 }
 
+async function archiveFlow({ admin, lostItem, foundItem }) {
+  section('Returned items archive')
+
+  const lostLink = `href="/items/${lostItem.id}"`
+  const foundLink = `href="/items/${foundItem.id}"`
+  const closedStatus = await request(admin, `/api/items/${lostItem.id}`, {
+    method: 'PATCH',
+    json: { status: 'CLOSED' },
+  })
+  const archiveBeforeReturn = await request(admin, '/admin/archive')
+  const lostItemsBeforeReturn = await request(admin, '/admin/lost')
+  check(
+    'closed items stay out of the returned archive and on the lost list',
+    closedStatus.status === 200 &&
+      !archiveBeforeReturn.data.includes(lostLink) &&
+      lostItemsBeforeReturn.data.includes(lostLink),
+  )
+
+  const lostStatus = await request(admin, `/api/items/${lostItem.id}`, {
+    method: 'PATCH',
+    json: { status: 'RETURNED' },
+  })
+  check(
+    'OSAS can mark the lost report returned for the archive check',
+    lostStatus.status === 200 && lostStatus.data?.item?.status === 'RETURNED',
+    String(lostStatus.status),
+  )
+
+  const archive = await request(admin, '/admin/archive')
+  const lostItems = await request(admin, '/admin/lost')
+  const foundItems = await request(admin, '/admin/found')
+  check(
+    'the archive contains returned lost and found items',
+    archive.status === 200 &&
+      archive.data.includes(lostLink) &&
+      archive.data.includes(foundLink) &&
+      archive.data.includes('Lost') &&
+      archive.data.includes('Found'),
+    String(archive.status),
+  )
+  check(
+    'returned items are excluded from both regular admin lists',
+    !lostItems.data.includes(lostLink) && !foundItems.data.includes(foundLink),
+  )
+}
+
 /** Report -> match -> claim -> reject: the item goes back on the list. */
 async function rejectedClaimFlow({ owner, finder, admin }) {
   section('Rejected claim path')
@@ -452,6 +498,7 @@ async function main() {
   await osasFlow(context)
   await rejectedClaimFlow(context)
   await wrapUpFlow(context)
+  await archiveFlow(context)
   finish('Backend smoke test passed.')
 }
 

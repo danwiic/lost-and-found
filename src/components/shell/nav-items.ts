@@ -29,6 +29,7 @@ export const ADMIN_NAV: NavItem[] = [
   { href: '/admin/intake', label: 'Intake', icon: 'plus' },
   { href: '/admin/lost', label: 'Lost Items', icon: 'ledger' },
   { href: '/admin/found', label: 'Found Items', icon: 'ledger' },
+  { href: '/admin/archive', label: 'Archive', icon: 'ledger' },
   { href: '/admin/claims', label: 'Claims', icon: 'claim' },
   { href: '/admin/returns', label: 'Returns', icon: 'check' },
   // Last, because it is the rare errand: a student who cannot sign in.

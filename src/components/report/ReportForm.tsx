@@ -360,7 +360,7 @@ export function ReportForm({
           )}
         </Field>
 
-        <Field id="color" label="Colour" optionalHint="Optional">
+        <Field id="color" label="Color" optionalHint="Optional">
           {props => (
             <input
               {...props}

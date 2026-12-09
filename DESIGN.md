@@ -151,7 +151,7 @@ in labels and in the "turn the item over to OSAS" note the found flow carries.
 controls: `ClaimDecision` (approve / reject, each its own labelled action with its own
 confirmation), `RecordReturn` (the physical hand-over, deliberately separate from approval),
 `AdminItemStatus` (correcting a record by hand), and `AdminItemList` (the shared OSAS record
-list behind `/admin/lost` and `/admin/found`).
+list behind `/admin/lost`, `/admin/found`, and `/admin/archive`).
 
 ## Patterns
 

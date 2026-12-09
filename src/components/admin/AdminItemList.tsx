@@ -18,6 +18,7 @@ import type { RecordRow } from '@/lib/records'
 const STATUS_CODES = ['PENDING', 'POSSIBLE_MATCH', 'CLAIM_PENDING', 'RETURNED', 'CLOSED']
 
 export type AdminItemFilters = { q: string; status: string; page: number }
+type EmptyStateCopy = { title: string; message: string }
 
 function href(base: string, filters: AdminItemFilters, change: Partial<AdminItemFilters>): string {
   const next = { ...filters, ...change }
@@ -41,13 +42,17 @@ export function AdminItemList({
   records,
   total,
   pageCount,
+  statusCodes = STATUS_CODES,
+  emptyState,
 }: {
   base: string
-  type: 'LOST' | 'FOUND'
+  type: 'LOST' | 'FOUND' | 'ALL'
   filters: AdminItemFilters
   records: RecordRow[]
   total: number
   pageCount: number
+  statusCodes?: readonly string[]
+  emptyState?: EmptyStateCopy
 }) {
   const filtered = Boolean(filters.q || filters.status)
 
@@ -63,24 +68,31 @@ export function AdminItemList({
             name="q"
             type="search"
             defaultValue={filters.q}
-            placeholder="Name, place, colour, description"
+            placeholder="Name, place, color, description"
             className={inputClass()}
           />
         </div>
 
-        <div>
-          <label htmlFor="status" className="mb-2 block text-sm font-medium text-ink">
-            Status
-          </label>
-          <select id="status" name="status" defaultValue={filters.status} className={inputClass()}>
-            <option value="">Any status</option>
-            {STATUS_CODES.map((code) => (
-              <option key={code} value={code}>
-                {itemStatusLabel(code)}
-              </option>
-            ))}
-          </select>
-        </div>
+        {statusCodes.length > 0 ? (
+          <div>
+            <label htmlFor="status" className="mb-2 block text-sm font-medium text-ink">
+              Status
+            </label>
+            <select
+              id="status"
+              name="status"
+              defaultValue={filters.status}
+              className={inputClass()}
+            >
+              <option value="">Any status</option>
+              {statusCodes.map((code) => (
+                <option key={code} value={code}>
+                  {itemStatusLabel(code)}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : null}
 
         <button type="submit" className={buttonClass({ variant: 'primary', size: 'sm' })}>
           <Icon name="search" className="h-4 w-4" />
@@ -111,8 +123,13 @@ export function AdminItemList({
             </EmptyState>
           ) : (
             <EmptyState
-              title={`No ${type === 'LOST' ? 'lost' : 'found'} reports yet.`}
-              message="Reports appear here as soon as a student files one."
+              title={
+                emptyState?.title ??
+                (type === 'ALL'
+                  ? 'No reports yet.'
+                  : `No ${type === 'LOST' ? 'lost' : 'found'} reports yet.`)
+              }
+              message={emptyState?.message ?? 'Reports appear here as soon as a student files one.'}
             />
           )
         ) : (
@@ -163,7 +180,9 @@ export function AdminItemList({
                     </div>
                   </div>
 
-                  <p className="hidden shrink-0 text-xs text-ink-muted sm:block">
+                  <p
+                    className={`shrink-0 text-xs text-ink-muted ${type === 'ALL' ? '' : 'hidden sm:block'}`}
+                  >
                     {itemTypeLabel(record.type)}
                   </p>
                 </div>

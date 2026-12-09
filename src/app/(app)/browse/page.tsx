@@ -93,7 +93,7 @@ export default async function BrowsePage({
     <div className="page-stack">
       <PageHeader
         title="Browse Items"
-        description="Search every reported item by name, colour, place, or photo."
+        description="Search every reported item by name, color, place, or photo."
       />
 
       {/* Search: text and photo as tabs of one area. The text side is a plain
@@ -106,7 +106,7 @@ export default async function BrowsePage({
           <>
             <div className="relative min-w-[16rem] flex-1">
               <label htmlFor="q" className="sr-only">
-                Search by name, colour or place
+                Search by name, color or place
               </label>
               <Icon
                 name="search"
@@ -117,7 +117,7 @@ export default async function BrowsePage({
                 name="q"
                 type="search"
                 defaultValue={filters.q}
-                placeholder="Search by name, colour or place…"
+                placeholder="Search by name, color or place…"
                 className={inputClass({ className: 'py-2 pl-8' })}
               />
             </div>
@@ -156,14 +156,14 @@ export default async function BrowsePage({
 
             <div>
               <label htmlFor="color" className="mb-2 block text-sm font-medium text-ink">
-                Colour
+                Color
               </label>
               <input
                 id="color"
                 name="color"
                 type="text"
                 defaultValue={filters.color}
-                placeholder="Any colour"
+                placeholder="Any color"
                 maxLength={60}
                 className={inputClass()}
               />

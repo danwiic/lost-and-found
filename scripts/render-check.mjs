@@ -326,9 +326,12 @@ async function main() {
     'Report Lost renders its form',
     (await html(owner.session, '/report/lost')).data.includes('Photo'),
   )
+  const foundReportForm = await html(owner.session, '/report/found')
   check(
-    'Report Found renders its form',
-    (await html(owner.session, '/report/found')).data.includes('Photo'),
+    'Report Found renders its form and uses the requested Color spelling',
+    foundReportForm.data.includes('Photo') &&
+      foundReportForm.data.includes('Color') &&
+      !foundReportForm.data.includes('Colour'),
   )
   check(
     'Profile renders the signed-in account',
@@ -370,11 +373,29 @@ async function main() {
     dashboard.data.includes('Render Owner'),
   )
   check(
+    'staff navigation exposes the returned-items archive',
+    dashboard.data.includes('Archive'),
+  )
+  check(
     'a student is sent away from the OSAS dashboard',
     (await html(owner.session, '/admin')).status === 307,
   )
+  check(
+    'a student cannot open the returned-items archive',
+    (await html(owner.session, '/admin/archive')).status === 307,
+  )
+  const oldFoundArchive = await html(admin, '/admin/found/archive')
+  check(
+    'the previous found-only archive route redirects to the combined archive',
+    oldFoundArchive.status === 307 && oldFoundArchive.location.endsWith('/admin/archive'),
+  )
 
-  const adminRoutes = ['/admin/lost', '/admin/found', '/admin/returns']
+  const adminRoutes = [
+    '/admin/lost',
+    '/admin/found',
+    '/admin/archive',
+    '/admin/returns',
+  ]
   for (const route of adminRoutes) {
     const page = await html(admin, route)
     check(`${route} renders for OSAS staff`, page.status === 200, String(page.status))

@@ -1,0 +1,9 @@
+﻿{
+  "model": "big-pickle",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Say hi"
+    }
+  ]
+}

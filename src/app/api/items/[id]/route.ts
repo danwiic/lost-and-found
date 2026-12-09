@@ -76,7 +76,7 @@ export async function PATCH(request: NextRequest, context: Context) {
 
     const name = fields.optionalText('name', 'Item name', { max: 150 })
     const description = fields.optionalText('description', 'Description', { max: 2000 })
-    const color = fields.optionalText('color', 'Colour', { max: 60 })
+    const color = fields.optionalText('color', 'Color', { max: 60 })
     const location = fields.optionalText('location', 'Location', { max: 200 })
     const additionalDetails = fields.optionalText('additionalDetails', 'Additional details', {
       max: 2000,

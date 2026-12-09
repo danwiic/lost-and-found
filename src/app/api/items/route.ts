@@ -101,7 +101,7 @@ export async function POST(request: NextRequest) {
     const type = fields.requiredEnum('type', 'Item type', ITEM_TYPES)
     const name = fields.requiredText('name', 'Item name', { max: 150 })
     const description = fields.requiredText('description', 'Description', { max: 2000 })
-    const color = fields.optionalText('color', 'Colour', { max: 60 })
+    const color = fields.optionalText('color', 'Color', { max: 60 })
     const dateEvent = fields.requiredDate(
       'dateEvent',
       type === 'LOST' ? 'Date lost' : 'Date found',

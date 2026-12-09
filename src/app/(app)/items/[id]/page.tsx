@@ -68,7 +68,7 @@ export default async function ItemPage({ params }: Props) {
           <p className="measure mt-6 text-[0.9375rem] text-ink">{item.description}</p>
 
           <dl className="mt-6 grid gap-x-6 gap-y-4 border-t border-line pt-6 sm:grid-cols-2">
-            <Detail label="Colour" value={item.color ?? 'Not recorded'} />
+            <Detail label="Color" value={item.color ?? 'Not recorded'} />
             <Detail
               label={lost ? 'Date lost' : 'Date found'}
               value={formatDate(item.dateEvent)}

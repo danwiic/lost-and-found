@@ -38,7 +38,7 @@ export function TopBar({ user, unread }: { user: SessionUser; unread: number }) 
             id="item-search"
             name="q"
             type="search"
-            placeholder="Search items by name, colour or place"
+            placeholder="Search items by name, color or place"
             className={inputClass({ className: 'py-2 pl-8' })}
           />
         </form>

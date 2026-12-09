@@ -1,5 +1,6 @@
 import { ClaimStatus, ItemStatus, MatchStatus } from '@/generated/prisma/enums'
 import { prisma } from '@/lib/db'
+import type { ItemStatusCode } from '@/lib/format'
 import { listMatchesForItem, type MatchCandidate } from '@/lib/match'
 import type { SessionUser } from '@/lib/session'
 
@@ -678,14 +679,23 @@ export async function loadAdminMatchPairs(
 
 export async function loadAdminItems(
   viewer: Viewer,
-  type: 'LOST' | 'FOUND',
+  type: 'LOST' | 'FOUND' | 'ALL',
   filters: { q: string; status: string; page: number },
+  statusScope?: readonly ItemStatusCode[],
 ): Promise<{ records: RecordRow[]; total: number; pageCount: number }> {
-  const status = readItemStatus(filters.status)
+  const requestedStatus = readItemStatus(filters.status)
+  const scopedStatus = statusScope?.find(
+    (status) => ItemStatus[status] === requestedStatus,
+  )
+  const statusFilter = statusScope
+    ? scopedStatus
+      ? ItemStatus[scopedStatus]
+      : { in: statusScope.map((status) => ItemStatus[status]) }
+    : requestedStatus
 
   const where = {
-    type,
-    ...(status ? { status } : {}),
+    ...(type === 'ALL' ? {} : { type }),
+    ...(statusFilter ? { status: statusFilter } : {}),
     ...(filters.q
       ? {
           OR: [

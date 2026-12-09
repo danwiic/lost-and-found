@@ -10,6 +10,15 @@ export type Tone = 'neutral' | 'muted' | 'attention' | 'accent' | 'verified' | '
 export type ItemStatusCode = 'PENDING' | 'POSSIBLE_MATCH' | 'CLAIM_PENDING' | 'RETURNED' | 'CLOSED'
 export type ClaimStatusCode = 'PENDING' | 'APPROVED' | 'REJECTED'
 
+export const NON_RETURNED_ITEM_STATUS_CODES = [
+  'PENDING',
+  'POSSIBLE_MATCH',
+  'CLAIM_PENDING',
+  'CLOSED',
+] as const satisfies readonly ItemStatusCode[]
+
+export const RETURNED_ITEM_STATUS_CODES = ['RETURNED'] as const satisfies readonly ItemStatusCode[]
+
 type StatusEntry = { label: string; tone: Tone; meaning: string }
 
 const ITEM_STATUS: Record<ItemStatusCode, StatusEntry> = {

@@ -1,6 +1,9 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { AdminItemList, type AdminItemFilters } from '@/components/admin/AdminItemList'
 import { PageHeader } from '@/components/layout/PageHeader'
+import { buttonClass } from '@/components/ui/Button'
+import { NON_RETURNED_ITEM_STATUS_CODES } from '@/lib/format'
 import { loadAdminItems } from '@/lib/records'
 import { requireAdminSession } from '@/lib/session'
 
@@ -21,7 +24,7 @@ function readFilters(raw: Record<string, string | string[] | undefined>): AdminI
   }
 }
 
-/** OSAS: every lost report on the system, with the filters staff actually use. */
+/** OSAS: lost reports not yet recorded as returned to their owners. */
 export default async function AdminLostPage({
   searchParams,
 }: {
@@ -30,11 +33,27 @@ export default async function AdminLostPage({
   const admin = await requireAdminSession('/admin/lost')
 
   const filters = readFilters(await searchParams)
-  const { records, total, pageCount } = await loadAdminItems(admin, 'LOST', filters)
+  const { records, total, pageCount } = await loadAdminItems(
+    admin,
+    'LOST',
+    filters,
+    NON_RETURNED_ITEM_STATUS_CODES,
+  )
 
   return (
     <div className="page-stack">
-      <PageHeader title="Lost Items" description="Every item a student has reported missing." />
+      <PageHeader
+        title="Lost Items"
+        description="Lost reports not yet recorded as returned to their owners."
+        action={
+          <Link
+            href="/admin/archive"
+            className={buttonClass({ variant: 'secondary', size: 'sm' })}
+          >
+            View archive
+          </Link>
+        }
+      />
 
       <AdminItemList
         base="/admin/lost"
@@ -43,6 +62,11 @@ export default async function AdminLostPage({
         records={records}
         total={total}
         pageCount={pageCount}
+        statusCodes={NON_RETURNED_ITEM_STATUS_CODES}
+        emptyState={{
+          title: 'No lost reports to show.',
+          message: 'Lost items marked Returned appear in the archive.',
+        }}
       />
     </div>
   )

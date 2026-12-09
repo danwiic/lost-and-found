@@ -1,6 +1,9 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { AdminItemList, type AdminItemFilters } from '@/components/admin/AdminItemList'
 import { PageHeader } from '@/components/layout/PageHeader'
+import { buttonClass } from '@/components/ui/Button'
+import { NON_RETURNED_ITEM_STATUS_CODES } from '@/lib/format'
 import { loadAdminItems } from '@/lib/records'
 import { requireAdminSession } from '@/lib/session'
 
@@ -21,7 +24,7 @@ function readFilters(raw: Record<string, string | string[] | undefined>): AdminI
   }
 }
 
-/** OSAS: the items physically held at the office, and what state each is in. */
+/** OSAS: found reports not yet recorded as returned to their owners. */
 export default async function AdminFoundPage({
   searchParams,
 }: {
@@ -30,11 +33,27 @@ export default async function AdminFoundPage({
   const admin = await requireAdminSession('/admin/found')
 
   const filters = readFilters(await searchParams)
-  const { records, total, pageCount } = await loadAdminItems(admin, 'FOUND', filters)
+  const { records, total, pageCount } = await loadAdminItems(
+    admin,
+    'FOUND',
+    filters,
+    NON_RETURNED_ITEM_STATUS_CODES,
+  )
 
   return (
     <div className="page-stack">
-      <PageHeader title="Found Items" description="Everything handed in and logged by OSAS." />
+      <PageHeader
+        title="Found Items"
+        description="Found reports not yet recorded as returned to their owners."
+        action={
+          <Link
+            href="/admin/archive"
+            className={buttonClass({ variant: 'secondary', size: 'sm' })}
+          >
+            View archive
+          </Link>
+        }
+      />
 
       <AdminItemList
         base="/admin/found"
@@ -43,6 +62,11 @@ export default async function AdminFoundPage({
         records={records}
         total={total}
         pageCount={pageCount}
+        statusCodes={NON_RETURNED_ITEM_STATUS_CODES}
+        emptyState={{
+          title: 'No found reports to show.',
+          message: 'Found items marked Returned appear in the archive.',
+        }}
       />
     </div>
   )
