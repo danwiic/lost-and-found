@@ -98,7 +98,7 @@ type ScoredCandidate = {
   similarity: number
   score: number
   colorMatch: boolean
-  /** False when the category gate excluded the pair outright. */
+  /** Used for match diagnostics only; image similarity determines eligibility. */
   nameCompatible: boolean
 }
 
@@ -173,11 +173,8 @@ export function categoryTokens(value: string | null | undefined): string[] {
 }
 
 /**
- * Hard category gate, not a ranking nudge: when both items carry descriptive
- * names and the two token sets share nothing at all, the pair is treated as
- * different kinds of object and excluded from results entirely — a photograph
- * can look alike while the words say "headphones" and "wallet". When either
- * side has no usable name, the gate does not apply and the pair stands.
+ * Whether the item names share a descriptive word. Used for match diagnostics,
+ * not as a gate: only image similarity and the configured threshold decide matches.
  */
 export function namesLookCompatible(
   a: string | null | undefined,
@@ -289,10 +286,10 @@ function logMatchRun(run: {
   )
 
   for (const entry of run.scored) {
-    const verdict = !entry.nameCompatible
-      ? 'excluded: item name mismatch'
-      : entry.similarity >= threshold
-        ? `MATCH (rank score ${entry.score.toFixed(4)})`
+    const verdict =
+      entry.similarity >= threshold
+        ? `MATCH${entry.nameCompatible ? '' : ' (names differ)'} ` +
+          `(rank score ${entry.score.toFixed(4)})`
         : `${(threshold - entry.similarity).toFixed(4)} short of the threshold`
     console.log(
       `[match]   raw=${entry.candidate.rawSimilarity.toFixed(4)} ` +
@@ -372,16 +369,14 @@ export async function matchNewItem(options: {
         similarity,
         colorMatch,
         score: similarity + (colorMatch ? config.matching.colorBoost : 0),
-        // Hard gate: two items whose names describe different kinds of object
-        // never become a Match row, however alike their photos look. The
-        // exclusion is logged below so it can be audited.
+        // Keep name compatibility for diagnostics; it never blocks an image match.
         nameCompatible: namesLookCompatible(options.name, candidate.name),
       }
     })
     .sort((a, b) => b.score - a.score)
 
   const aboveThreshold = scored
-    .filter((entry) => entry.similarity >= config.matching.threshold && entry.nameCompatible)
+    .filter((entry) => entry.similarity >= config.matching.threshold)
     .slice(0, config.matching.maxResults)
 
   const matches: MatchCandidate[] = []

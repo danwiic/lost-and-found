@@ -191,6 +191,26 @@ async function main() {
     `similarity=${similarity.toFixed(4)} >= threshold=${threshold} (margin +${(similarity - threshold).toFixed(4)})`,
   )
 
+  section('Image similarity wins when names differ')
+  const mismatchedNameReport = await report(finder, {
+    type: 'FOUND',
+    name: 'Unlisted personal property',
+    color: 'blue',
+    description: 'An item handed in at the office.',
+    location: 'Main office',
+    photo: photos.found,
+  })
+  const mismatchedNameMatch = (mismatchedNameReport.data?.matches ?? []).find(
+    (match) => match.itemId === lostItem.id,
+  )
+  check(
+    'different photos of the same object match even when names share no category word',
+    mismatchedNameReport.status === 201 &&
+      Boolean(mismatchedNameMatch) &&
+      Number(mismatchedNameMatch.similarity) >= threshold,
+    `status=${mismatchedNameReport.status} similarity=${mismatchedNameMatch?.similarity ?? 'no match'}`,
+  )
+
   section('The Match row resolves from both reports')
   const finderMatches = await request(finder, `/api/items/${foundItem.id}/matches`)
   const finderRow = (finderMatches.data?.matches ?? []).find((match) => match.itemId === lostItem.id)
@@ -389,6 +409,11 @@ async function main() {
     )
     if (otherReport.data?.item?.id) {
       await request(finder, `/api/items/${otherReport.data.item.id}`, { method: 'DELETE' })
+    }
+    if (mismatchedNameReport.data?.item?.id) {
+      await request(finder, `/api/items/${mismatchedNameReport.data.item.id}`, {
+        method: 'DELETE',
+      })
     }
     const deletedReverseFound = await request(finder, `/api/items/${foundFirstItem.id}`, {
       method: 'DELETE',
